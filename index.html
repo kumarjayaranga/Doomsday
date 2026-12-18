@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>We Will Bring The World Peace</title>
+<meta name="description" content="We Will Bring The World Peace, project by Kumar Jayaranga.">
+<meta name="theme-color" content="#5a0a0d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a protest poster. The title is fitted to the full sheet in condensed pale type;
+     a clock stuck just before midnight is printed over it. Sound on = the clock runs backwards
+     and the last word fills in. */
+  --signal: #5a0a0d;       /* the sheet: deep maroon */
+  --signal-deep: #8e2428;  /* marks printed on it: crosses, clock ticks */
+  --flare: #ff4a36;        /* clock hands */
+  --ink: #1c0304;
+  --paper: #f5ecdc;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Impact, sans-serif;
+  --pad: clamp(16px, 3vw, 44px);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--signal); }
+body {
+  color: var(--paper); font-family: var(--display); -webkit-font-smoothing: antialiased;
+  /* a grid of small crosses over a fine dotted weave */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68'%3E%3Cpath d='M34 28v12M28 34h12' stroke='%23a8393d' stroke-width='1.2' opacity='.55'/%3E%3C/svg%3E"),
+    radial-gradient(rgb(0 0 0 / 0.26) 1px, transparent 1.3px),
+    radial-gradient(rgb(0 0 0 / 0.26) 1px, transparent 1.3px);
+  background-size: 68px 68px, 6px 6px, 6px 6px;
+  background-position: 0 0, 0 0, 3px 3px;
+}
+
+/* print grain */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply; opacity: 0.2;
+}
+
+#dial {
+  position: fixed; z-index: 2; pointer-events: none; /* printed over the type: the bright hands show on the maroon and on the pale letters */
+  width: 108vmin; height: 108vmin;
+  right: -20vmin; bottom: -24vmin;
+  overflow: visible;
+}
+#dial .ring, #dial .tick { stroke: var(--signal-deep); fill: none; }
+#dial .hand { stroke: var(--flare); stroke-linecap: butt; }
+#dial .hub { fill: var(--flare); }
+
+main {
+  position: fixed; inset: 0; z-index: 1;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: var(--pad);
+  padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
+}
+
+h1 {
+  margin: 0;
+  font-weight: 900; font-stretch: 62%;
+  font-size: min(17vw, 21vh); line-height: 0.8;
+  text-transform: uppercase;
+  user-select: none;
+}
+h1 .line { display: block; white-space: nowrap; line-height: 0.8; }
+h1 .ch { display: inline-block; text-align: center; font-weight: 900; }
+h1 .sp { display: inline-block; width: 0.2em; }
+/* the last word is only an outline until the song starts */
+h1 .peace .ch {
+  color: transparent;
+  -webkit-text-stroke: 0.014em var(--paper);
+  transition: color 2.4s ease;
+}
+.is-playing h1 .peace .ch { color: var(--paper); }
+
+.foot { position: relative; z-index: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.by { background: var(--signal); padding: 0.5em 0.7em 0.5em 0; } /* keeps the clock from running through the name */
+.by {
+  margin: 0;
+  font-weight: 800; font-stretch: 100%;
+  font-size: clamp(0.72rem, 1.05vw, 0.95rem); line-height: 1;
+  letter-spacing: 0.16em; text-transform: uppercase;
+}
+
+.sound {
+  width: 52px; height: 52px; padding: 0; flex: none;
+  display: grid; place-items: center;
+  border: 0; border-radius: 0;
+  background: var(--paper); color: var(--signal);
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.sound:hover { background: var(--flare); color: var(--ink); }
+.sound:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 20px; }
+.bars i { width: 4px; height: 4px; background: currentColor; }
+.is-playing .bars i { animation: bar 1.4s steps(5) infinite; }
+.is-playing .bars i:nth-child(2) { animation-delay: -0.45s; }
+.is-playing .bars i:nth-child(3) { animation-delay: -1s; }
+.is-playing .bars i:nth-child(4) { animation-delay: -0.25s; }
+html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
+@keyframes bar { 0%, 100% { height: 4px; } 50% { height: 20px; } }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 var(--paper); } 50% { box-shadow: 0 0 0 6px var(--paper); } }
+
+/* pointer ring, only where there is a real mouse */
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  body, .sound { cursor: none; }
+  .cursor {
+    display: grid; place-items: center;
+    position: fixed; left: 0; top: 0; z-index: 10;
+    width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    border: 2px solid var(--paper); border-radius: 50%;
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.3s, width 0.3s, height 0.3s, margin 0.3s;
+  }
+  .cursor.on { opacity: 1; }
+  .cursor::after { /* a play mark until the song has started */
+    content: ""; width: 0; height: 0; margin-left: 4px;
+    border-left: 11px solid var(--paper);
+    border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+    transition: opacity 0.3s;
+  }
+  .is-playing .cursor { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+  .is-playing .cursor::after { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .bars i { animation: none; height: 14px; }
+  html:not(.is-playing) .sound { animation: none; }
+  h1 .peace .ch { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<main>
+  <h1 id="title">We Will Bring The World Peace</h1>
+  <svg id="dial" viewBox="-500 -500 1000 1000" aria-hidden="true">
+    <circle class="ring" r="492" stroke-width="3"/>
+    <g id="ticks"></g>
+    <line id="hour" class="hand" x1="0" y1="34" x2="0" y2="-250" stroke-width="16"/>
+    <line id="minute" class="hand" x1="0" y1="46" x2="0" y2="-410" stroke-width="9"/>
+    <line id="second" class="hand" x1="0" y1="70" x2="0" y2="-452" stroke-width="2.5"/>
+    <circle class="hub" r="15"/>
+  </svg>
+  <div class="foot">
+    <p class="by">project by Kumar Jayaranga</p>
+    <button class="sound" type="button" data-sound aria-label="Sound" aria-pressed="false" title="Sound">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+  </div>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<script>
+/* Background song. Browsers block sound until the visitor interacts, so it starts on the
+   first click, tap or key press, then loops. The [data-sound] button toggles it. */
+(function () {
+  'use strict';
+  var LEVEL = 0.85;
+  var audio = new Audio('audio/the-end-of-the-world.mp3');
+  audio.loop = true; audio.preload = 'auto'; audio.volume = 0;
+  var button = document.querySelector('[data-sound]');
+  var root = document.documentElement;
+  var playing = false, started = false, fadeFrame = 0;
+
+  function fadeTo(level, ms, done) {
+    cancelAnimationFrame(fadeFrame);
+    var from = audio.volume, t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      try { audio.volume = from + (level - from) * k; } catch (e) { /* read-only on some phones */ }
+      if (k < 1) fadeFrame = requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+  function setState(on) {
+    playing = on;
+    root.classList.toggle('is-playing', on);
+    if (button) button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function start() {
+    var attempt = audio.play();
+    var ok = function () { started = true; setState(true); fadeTo(LEVEL, 2600); };
+    if (attempt && attempt.then) attempt.then(ok).catch(function () { /* blocked: the next interaction tries again */ });
+    else ok();
+  }
+  function stop() { setState(false); fadeTo(0, 700, function () { audio.pause(); }); }
+
+  document.addEventListener('click', function (e) {
+    if (button && e.target.closest && e.target.closest('[data-sound]')) { playing ? stop() : start(); return; }
+    if (!started) start();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (started || e.key === 'Escape' || e.key === 'Tab') return;
+    if (button && e.target === button) return;
+    start();
+  });
+  window.Sound = { audio: audio, get playing() { return playing; }, get started() { return started; } };
+  start();
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var title = document.getElementById('title');
+  var main = document.querySelector('main');
+  var foot = document.querySelector('.foot');
+  var WORDS = ['WE', 'WILL', 'BRING', 'THE', 'WORLD', 'PEACE'];
+  var SPACE = 0.2;      // em
+  var LEAD = 0.8;       // line height, em
+  // ways to break the six words into lines; the fit picks whichever covers the most sheet
+  var BREAKS = [
+    [[0, 1, 2], [3, 4, 5]],
+    [[0, 1, 2], [3, 4], [5]],
+    [[0, 1], [2, 3], [4, 5]],
+    [[0, 1], [2, 3, 4], [5]],
+    [[0, 1], [2, 3], [4], [5]],
+    [[0, 1], [2], [3, 4], [5]]
+  ];
+
+  var slot = {};        // widest advance of each letter, in em
+  var letters = [];     // { el, x, y, w } for the kinetic weight
+
+  title.setAttribute('aria-label', 'We Will Bring The World Peace');
+
+  function measure() {
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:900 200px/1 Archivo,"Arial Narrow","Helvetica Neue",Impact,sans-serif;font-stretch:62%;';
+    document.body.appendChild(probe);
+    WORDS.join('').split('').forEach(function (ch) {
+      if (slot[ch]) return;
+      probe.textContent = ch;
+      slot[ch] = probe.getBoundingClientRect().width / 200;
+    });
+    document.body.removeChild(probe);
+  }
+
+  function wordWidth(i) {
+    var w = 0, word = WORDS[i];
+    for (var k = 0; k < word.length; k++) w += slot[word[k]];
+    return w;
+  }
+
+  function fit() {
+    var cs = getComputedStyle(main);
+    var availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - foot.offsetHeight - 14;
+    var best = null;
+
+    BREAKS.forEach(function (lines) {
+      var widths = lines.map(function (line) {
+        return line.reduce(function (sum, wi) { return sum + wordWidth(wi); }, 0) + SPACE * (line.length - 1);
+      });
+      var sizes = widths.map(function (w) { return availW / w; });
+      var total = sizes.reduce(function (sum, s) { return sum + s * LEAD; }, 0);
+      var k = total > availH ? availH / total : 1;
+      var ink = 0;
+      sizes = sizes.map(function (s, i) { s *= k; ink += s * s * widths[i]; return s; });
+      if (!best || ink > best.ink) best = { lines: lines, sizes: sizes, ink: ink };
+    });
+
+    title.textContent = '';
+    letters = [];
+    best.lines.forEach(function (line, li) {
+      var row = document.createElement('span');
+      row.className = 'line'; row.setAttribute('aria-hidden', 'true');
+      row.style.fontSize = best.sizes[li].toFixed(2) + 'px';
+      line.forEach(function (wi, n) {
+        if (n) { var sp = document.createElement('span'); sp.className = 'sp'; row.appendChild(sp); }
+        var word = document.createElement('span');
+        word.className = 'word' + (WORDS[wi] === 'PEACE' ? ' peace' : '');
+        WORDS[wi].split('').forEach(function (ch) {
+          var el = document.createElement('span');
+          el.className = 'ch'; el.textContent = ch;
+          el.style.width = slot[ch].toFixed(4) + 'em';
+          word.appendChild(el);
+          letters.push({ el: el, w: 900 });
+        });
+        row.appendChild(word);
+      });
+      title.appendChild(row);
+    });
+
+    letters.forEach(function (l, i) {
+      var r = l.el.getBoundingClientRect();
+      l.x = r.left + r.width / 2; l.y = r.top + r.height / 2; l.i = i;
+    });
+  }
+
+  // ---- clock ----
+  var ticks = document.getElementById('ticks');
+  for (var n = 0; n < 60; n++) {
+    var major = n % 5 === 0;
+    var t = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    t.setAttribute('class', 'tick');
+    t.setAttribute('x1', 0); t.setAttribute('x2', 0);
+    t.setAttribute('y1', -472); t.setAttribute('y2', major ? -404 : -446);
+    t.setAttribute('stroke-width', major ? 9 : 3);
+    t.setAttribute('transform', 'rotate(' + n * 6 + ')');
+    ticks.appendChild(t);
+  }
+  var hHour = document.getElementById('hour'), hMin = document.getElementById('minute'), hSec = document.getElementById('second');
+  var toMidnight = 100;       // seconds left on the clock
+  var shown = toMidnight;
+
+  function setHands(sec) {
+    hSec.setAttribute('transform', 'rotate(' + (-(sec % 60) * 6).toFixed(2) + ')');
+    hMin.setAttribute('transform', 'rotate(' + (-(sec / 3600) * 360).toFixed(3) + ')');
+    hHour.setAttribute('transform', 'rotate(' + (-(sec / 43200) * 360).toFixed(3) + ')');
+  }
+
+  // ---- pointer ----
+  var cursor = document.getElementById('cursor');
+  var pointer = { x: -9999, y: -9999, on: false };
+  window.addEventListener('pointermove', function (e) {
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true;
+    cursor.classList.add('on');
+    cursor.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+  });
+  document.documentElement.addEventListener('pointerleave', function () { pointer.on = false; cursor.classList.remove('on'); });
+
+  var last = performance.now(), clock = 0, swell = 0;
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    clock += dt;
+    var playing = window.Sound && window.Sound.playing;
+
+    // stopped: the second hand tries one tick and falls back. playing: time runs backwards.
+    if (playing) {
+      toMidnight += dt * 6;
+      shown = toMidnight;
+    } else if (!still) {
+      var beat = clock % 1;
+      var kick = beat < 0.12 ? beat / 0.12 : Math.max(0, 1 - (beat - 0.12) / 0.2);
+      shown = toMidnight - kick * 0.85;
+    }
+    setHands(shown);
+
+    // letters thin out under the pointer, and in a slow wave while the song plays
+    if (!still && letters.length) {
+      swell += ((playing ? 1 : 0.28) - swell) * (1 - Math.exp(-dt / 1.6));
+      var reach = Math.max(120, Math.min(window.innerWidth, window.innerHeight) * 0.3);
+      for (var i = 0; i < letters.length; i++) {
+        var l = letters[i];
+        var near = 0;
+        if (pointer.on) {
+          var dx = l.x - pointer.x, dy = l.y - pointer.y;
+          near = Math.exp(-(dx * dx + dy * dy) / (reach * reach));
+        }
+        var wave = Math.pow(0.5 + 0.5 * Math.sin(clock * 0.85 - i * 0.42), 3) * swell * 0.75;
+        var thin = Math.max(near, wave);
+        var w = Math.round((900 - 760 * thin) / 10) * 10;
+        if (w !== l.w) { l.w = w; l.el.style.fontWeight = w; }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function layout() { measure(); fit(); }
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(fit, 80); });
+
+  setHands(shown);
+  layout();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { slot = {}; layout(); });
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
