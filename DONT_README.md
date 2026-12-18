@@ -86,6 +86,6 @@ Each one adapts on its own, and over time they learn together.
 **Secret.** Nothing here appears on doomsday.lk yet.
 The public site shows only the title, the clock and the music.
 
-Revealed when the clock stops.
+It will be revealed when everyone is ready.
 
 — Kumar Jayaranga
