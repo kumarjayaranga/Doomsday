@@ -3,9 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sri Lanka Is About To Experience Something</title>
-<meta name="description" content="Sri Lanka Is About To Experience Something, project by Kumar Jayaranga.">
+<title>Doomsday</title>
+<meta name="description" content="Doomsday is an artificial intelligence (AI) company from Sri Lanka, a project by Kumar Jayaranga. Sri Lanka is about to experience something.">
+<meta name="keywords" content="Doomsday, Doomsday AI, doomsday.lk, Kumar Jayaranga, AI Sri Lanka, artificial intelligence Sri Lanka, Sri Lankan AI company">
+<meta name="author" content="Kumar Jayaranga">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="geo.region" content="LK">
+<meta name="geo.placename" content="Sri Lanka">
+<link rel="canonical" href="https://doomsday.lk/">
 <meta name="theme-color" content="#5a0a0d">
+
+<!-- icons -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<!-- link previews -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doomsday">
+<meta property="og:title" content="Doomsday | Sri Lanka Is About To Experience Something">
+<meta property="og:description" content="Doomsday is an artificial intelligence (AI) company from Sri Lanka, a project by Kumar Jayaranga.">
+<meta property="og:url" content="https://doomsday.lk/">
+<meta property="og:image" content="https://doomsday.lk/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Doomsday D logo on maroon">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Doomsday | Sri Lanka Is About To Experience Something">
+<meta name="twitter:description" content="Doomsday is an artificial intelligence (AI) company from Sri Lanka, a project by Kumar Jayaranga.">
+<meta name="twitter:image" content="https://doomsday.lk/icons/og-image.png">
+
+<!-- structured data for search engines -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://doomsday.lk/#organization",
+      "name": "Doomsday",
+      "alternateName": "Doomsday AI",
+      "url": "https://doomsday.lk/",
+      "logo": "https://doomsday.lk/icons/doomsday-logo.png",
+      "description": "Doomsday is an artificial intelligence (AI) company from Sri Lanka, a project by Kumar Jayaranga.",
+      "founder": { "@id": "https://doomsday.lk/#kumar-jayaranga" },
+      "foundingLocation": { "@type": "Place", "name": "Sri Lanka" },
+      "areaServed": { "@type": "Country", "name": "Sri Lanka" },
+      "knowsAbout": ["Artificial intelligence", "AI"]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://doomsday.lk/#kumar-jayaranga",
+      "name": "Kumar Jayaranga",
+      "jobTitle": "Founder",
+      "worksFor": { "@id": "https://doomsday.lk/#organization" },
+      "nationality": { "@type": "Country", "name": "Sri Lanka" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://doomsday.lk/#website",
+      "name": "Doomsday",
+      "url": "https://doomsday.lk/",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://doomsday.lk/#organization" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -221,6 +287,7 @@ html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
   var LEAD = 0.8;       // line height, em
   var MAX_LINES = 6;
   var MIN_LETTERS = 6;
+  var HEAD_WORDS = 2;   // words in the head line, which runs the full width
   var NO_END = { SRI: 1, TO: 1 };   // never end a line on these (keeps "Sri Lanka" and "to experience" together)
 
   // every way to break the words into lines, with the last word alone on the bottom line;
@@ -239,6 +306,7 @@ html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
         if (l.reduce(function (n, wi) { return n + WORDS[wi].length; }, 0) < MIN_LETTERS) ok = false;
       });
       lines.push([last]);
+      if (lines[0].length !== HEAD_WORDS) ok = false;   // the head line is always "SRI LANKA"
       if (ok && lines.length <= MAX_LINES) out.push(lines);
     }
     return out;
@@ -267,23 +335,75 @@ html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
     return w;
   }
 
+  var dial = document.getElementById('dial');
+
+  /* The clock keeps its place: oversized, in the bottom right corner, running off the sheet
+     (set in the stylesheet). The title is fitted around it.
+     The head line (SRI LANKA) runs the full width of the sheet, over the top of the clock.
+     Every line below it is made as large as it can be while stopping short of the clock's rim,
+     so the lines step in along the curve and the clock face stays in view. */
   function fit() {
     var cs = getComputedStyle(main);
-    var availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - foot.offsetHeight - 14;
-    var best = null;
+    var padL = parseFloat(cs.paddingLeft), padR = parseFloat(cs.paddingRight), padT = parseFloat(cs.paddingTop);
+    var W = window.innerWidth, H = window.innerHeight;
+    var fullW = main.clientWidth - padL - padR;
+    var footTop = foot.getBoundingClientRect().top;
+    var availH = footTop - padT - 14;
+    var gap = Math.max(12, Math.min(W, H) * 0.028);
 
+    // where the clock's ring is
+    var d = dial.getBoundingClientRect();
+    var cx = d.left + d.width / 2, cy = d.top + d.height / 2;
+    var reach = d.width / 2 * 0.984 + gap;       // ring radius plus breathing room
+
+    // how far right a line may run if it occupies the band y0..y1
+    function edge(y0, y1) {
+      var y = (y0 <= cy && y1 >= cy) ? cy : (Math.abs(y0 - cy) < Math.abs(y1 - cy) ? y0 : y1);
+      var dy = Math.abs(y - cy);
+      return dy >= reach ? W - padR : Math.min(W - padR, cx - Math.sqrt(reach * reach - dy * dy));
+    }
+
+    // lay the lines out top to bottom; k scales the lines under the head line
+    function attempt(widths, k) {
+      var y = padT, sizes = [], ink = 0;
+      for (var i = 0; i < widths.length; i++) {
+        var free = fullW / widths[i], s;
+        if (i === 0) {
+          s = Math.min(free, availH * 0.4 / LEAD);         // head line: full width, but never most of the sheet
+        } else {
+          free *= k;
+          var lo = 0, hi = free;
+          for (var n = 0; n < 18; n++) {
+            var mid = (lo + hi) / 2;
+            if (padL + mid * widths[i] <= edge(y, y + mid * LEAD)) lo = mid; else hi = mid;
+          }
+          s = lo;
+          if (s < free * 0.84) return null;                // the lines under the head line stay close to one width
+        }
+        sizes.push(s); ink += s * s * widths[i]; y += s * LEAD;
+      }
+      return y - padT > availH ? null : { sizes: sizes, ink: ink };
+    }
+
+    var best = null;
     BREAKS.forEach(function (lines) {
       var widths = lines.map(function (line) {
         return line.reduce(function (sum, wi) { return sum + wordWidth(wi); }, 0) + SPACE * (line.length - 1);
       });
-      var sizes = widths.map(function (w) { return availW / w; });
-      var total = sizes.reduce(function (sum, s) { return sum + s * LEAD; }, 0);
-      var k = total > availH ? availH / total : 1;
-      var ink = 0;
-      sizes = sizes.map(function (s, i) { s *= k; ink += s * s * widths[i]; return s; });
-      if (!best || ink > best.ink) best = { lines: lines, sizes: sizes, ink: ink };
+      for (var k = 1; k >= 0.3; k -= 0.02) {
+        var a = attempt(widths, k);
+        if (a && (!best || a.ink > best.ink)) best = { lines: lines, sizes: a.sizes, widths: widths, ink: a.ink };
+      }
     });
+    if (!best) {   // nothing fits around the clock (very cramped screen): plain fitted poster
+      var lines = BREAKS[0], widths = lines.map(function (line) {
+        return line.reduce(function (sum, wi) { return sum + wordWidth(wi); }, 0) + SPACE * (line.length - 1);
+      });
+      var sizes = widths.map(function (w) { return fullW / w; });
+      var total = sizes.reduce(function (sum, s) { return sum + s * LEAD; }, 0);
+      var shrink = total > availH ? availH / total : 1;
+      best = { lines: lines, sizes: sizes.map(function (s) { return s * shrink; }), widths: widths };
+    }
 
     title.textContent = '';
     letters = [];

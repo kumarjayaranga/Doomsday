@@ -1,0 +1,13 @@
+{
+  "name": "Doomsday",
+  "short_name": "Doomsday",
+  "description": "Doomsday is an artificial intelligence (AI) company from Sri Lanka, a project by Kumar Jayaranga.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#5a0a0d",
+  "theme_color": "#5a0a0d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
