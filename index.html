@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>We Will Bring The World Peace</title>
-<meta name="description" content="We Will Bring The World Peace, project by Kumar Jayaranga.">
+<title>Sri Lanka Is About To Experience Something</title>
+<meta name="description" content="Sri Lanka Is About To Experience Something, project by Kumar Jayaranga.">
 <meta name="theme-color" content="#5a0a0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
 :root {
-  /* Layout: a protest poster. The title is fitted to the full sheet in condensed pale type;
-     a clock stuck just before midnight is printed over it. Sound on = the clock runs backwards
-     and the last word fills in. */
+  /* Layout: a protest poster on deep maroon. The title is fitted to the sheet in condensed
+     white type; a clock stuck just before midnight is printed over it. The flag's gold is a
+     muted accent only. Sound on = the clock runs backwards and the last word fills in. */
   --signal: #5a0a0d;       /* the sheet: deep maroon */
   --signal-deep: #8e2428;  /* marks printed on it: crosses, clock ticks */
-  --flare: #ff4a36;        /* clock hands */
+  --flare: #c9a050;        /* muted flag gold: clock hands, last word */
   --ink: #1c0304;
-  --paper: #f5ecdc;
+  --paper: #ffffff;
   --display: "Archivo", "Arial Narrow", "Helvetica Neue", Impact, sans-serif;
   --pad: clamp(16px, 3vw, 44px);
   color-scheme: dark;
@@ -44,7 +44,7 @@ body::after {
 }
 
 #dial {
-  position: fixed; z-index: 2; pointer-events: none; /* printed over the type: the bright hands show on the maroon and on the pale letters */
+  position: fixed; z-index: 0; pointer-events: none; /* sits behind the type: the letters always cover the clock */
   width: 108vmin; height: 108vmin;
   right: -20vmin; bottom: -24vmin;
   overflow: visible;
@@ -61,6 +61,7 @@ main {
 }
 
 h1 {
+  position: relative; z-index: 1;
   margin: 0;
   font-weight: 900; font-stretch: 62%;
   font-size: min(17vw, 21vh); line-height: 0.8;
@@ -71,12 +72,12 @@ h1 .line { display: block; white-space: nowrap; line-height: 0.8; }
 h1 .ch { display: inline-block; text-align: center; font-weight: 900; }
 h1 .sp { display: inline-block; width: 0.2em; }
 /* the last word is only an outline until the song starts */
-h1 .peace .ch {
-  color: transparent;
-  -webkit-text-stroke: 0.014em var(--paper);
+h1 .last .ch {
+  color: var(--signal); /* filled with the sheet colour, so the clock never shows through the outline */
+  -webkit-text-stroke: 0.014em var(--flare);
   transition: color 2.4s ease;
 }
-.is-playing h1 .peace .ch { color: var(--paper); }
+.is-playing h1 .last .ch { color: var(--flare); }
 
 .foot { position: relative; z-index: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .by { background: var(--signal); padding: 0.5em 0.7em 0.5em 0; } /* keeps the clock from running through the name */
@@ -95,7 +96,7 @@ h1 .peace .ch {
   cursor: pointer;
   transition: background 0.3s, color 0.3s;
 }
-.sound:hover { background: var(--flare); color: var(--ink); }
+.sound:hover { background: var(--flare); color: var(--signal); }
 .sound:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 .bars { display: flex; align-items: flex-end; gap: 4px; height: 20px; }
 .bars i { width: 4px; height: 4px; background: currentColor; }
@@ -133,14 +134,14 @@ html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .is-playing .bars i { animation: none; height: 14px; }
   html:not(.is-playing) .sound { animation: none; }
-  h1 .peace .ch { transition: none; }
+  h1 .last .ch { transition: none; }
 }
 </style>
 </head>
 <body>
 
 <main>
-  <h1 id="title">We Will Bring The World Peace</h1>
+  <h1 id="title">Sri Lanka Is About To Experience Something</h1>
   <svg id="dial" viewBox="-500 -500 1000 1000" aria-hidden="true">
     <circle class="ring" r="492" stroke-width="3"/>
     <g id="ticks"></g>
@@ -214,23 +215,39 @@ html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
   var title = document.getElementById('title');
   var main = document.querySelector('main');
   var foot = document.querySelector('.foot');
-  var WORDS = ['WE', 'WILL', 'BRING', 'THE', 'WORLD', 'PEACE'];
+  var TITLE = 'Sri Lanka Is About To Experience Something';
+  var WORDS = TITLE.toUpperCase().split(' ');
   var SPACE = 0.2;      // em
   var LEAD = 0.8;       // line height, em
-  // ways to break the six words into lines; the fit picks whichever covers the most sheet
-  var BREAKS = [
-    [[0, 1, 2], [3, 4, 5]],
-    [[0, 1, 2], [3, 4], [5]],
-    [[0, 1], [2, 3], [4, 5]],
-    [[0, 1], [2, 3, 4], [5]],
-    [[0, 1], [2, 3], [4], [5]],
-    [[0, 1], [2], [3, 4], [5]]
-  ];
+  var MAX_LINES = 6;
+  var MIN_LETTERS = 6;
+  var NO_END = { SRI: 1, TO: 1 };   // never end a line on these (keeps "Sri Lanka" and "to experience" together)
+
+  // every way to break the words into lines, with the last word alone on the bottom line;
+  // the fit picks whichever covers the most sheet
+  var BREAKS = (function () {
+    var out = [], last = WORDS.length - 1;
+    for (var mask = 0; mask < (1 << (last - 1)); mask++) {
+      var lines = [], line = [0], ok = true;
+      for (var i = 1; i < last; i++) {
+        if (mask & (1 << (i - 1))) { lines.push(line); line = [i]; } else line.push(i);
+      }
+      lines.push(line);
+      lines.forEach(function (l) {
+        if (NO_END[WORDS[l[l.length - 1]]]) ok = false;
+        // a very short line would be blown up to fill the width and swamp the rest
+        if (l.reduce(function (n, wi) { return n + WORDS[wi].length; }, 0) < MIN_LETTERS) ok = false;
+      });
+      lines.push([last]);
+      if (ok && lines.length <= MAX_LINES) out.push(lines);
+    }
+    return out;
+  })();
 
   var slot = {};        // widest advance of each letter, in em
   var letters = [];     // { el, x, y, w } for the kinetic weight
 
-  title.setAttribute('aria-label', 'We Will Bring The World Peace');
+  title.setAttribute('aria-label', TITLE);
 
   function measure() {
     var probe = document.createElement('span');
@@ -277,7 +294,7 @@ html:not(.is-playing) .sound { animation: nudge 2.4s steps(2) infinite; }
       line.forEach(function (wi, n) {
         if (n) { var sp = document.createElement('span'); sp.className = 'sp'; row.appendChild(sp); }
         var word = document.createElement('span');
-        word.className = 'word' + (WORDS[wi] === 'PEACE' ? ' peace' : '');
+        word.className = 'word' + (wi === WORDS.length - 1 ? ' last' : '');
         WORDS[wi].split('').forEach(function (ch) {
           var el = document.createElement('span');
           el.className = 'ch'; el.textContent = ch;
